@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Riddles Quiz</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-light d-flex flex-column min-vh-100">
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-purple shadow">
+    <div class="container">
+      <a class="navbar-brand fw-bold fs-3" href="index.html">❓ Quiz Me</a>
+      <span class="navbar-text ms-auto text-white">Riddles Quiz</span>
+    </div>
+  </nav>
+
+  <!-- Main Quiz Section -->
+  <main class="container flex-grow-1 d-flex flex-column justify-content-center align-items-center text-center py-5">
+    <h2 class="mb-4">پہیلیاں</h2>
+
+    <!-- Question Area -->
+    <div id="quiz-card" class="card shadow-lg p-4 rounded-4 w-100" style="max-width: 600px;">
+      <h5 id="question" class="mb-4">پہیلی یہاں دکھائی جائے گی</h5>
+      <div id="options" class="d-grid gap-3"></div>
+    </div>
+
+    <!-- Difficulty + New Quiz -->
+    <div class="mt-5 w-100 text-center">
+      <label for="difficulty" class="form-label fw-bold">Select Difficulty:</label>
+      <input type="range" id="difficulty" min="1" max="3" value="1" class="form-range difficulty-slider">
+      <div class="mt-2">1 = Easy | 2 = Medium | 3 = Hard</div>
+    </div>
+
+    <button id="new-btn" class="btn btn-lg btn-purple mt-4 shadow rounded-4">NEW</button>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-dark text-white text-center py-3 mt-auto">
+    <small>&copy; 2025 Quiz Me. All Rights Reserved.</small>
+  </footer>
+
+  <!-- Bootstrap JS + jQuery -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Quiz Logic -->
+  <script>
+    const riddles = [
+      { q: "ایسی کون سی چیز ہے جو بولتی نہیں مگر جواب دیتی ہے؟", options: ["گھڑی", "گونج", "کتاب"], answer: "گونج" },
+      { q: "وہ کون سی چیز ہے جو جتنی زیادہ خشک کرتی ہے اتنی ہی خود گیلی ہوتی ہے؟", options: ["تولیہ", "بارش", "سپنج"], answer: "تولیہ" },
+      { q: "ایسی کون سی چیز ہے جو دن میں ایک بار آتی ہے لیکن رات میں کبھی نہیں؟", options: ["سورج", "چاند", "نیند"], answer: "سورج" },
+      { q: "وہ کون سی چیز ہے جو سب کو بانٹنے سے بڑھتی ہے؟", options: ["محبت", "علم", "دوستی"], answer: "علم" },
+      { q: "وہ کون سا پرندہ ہے جو الٹا نہیں اڑ سکتا؟", options: ["کوا", "چڑیا", "شتر مرغ"], answer: "شتر مرغ" },
+      { q: "ایسی کون سی چیز ہے جسے جتنا کاٹو وہ بڑھتی ہے؟", options: ["پودا", "بال", "کپڑا"], answer: "بال" },
+      { q: "وہ کون سی چیز ہے جو پانی میں ڈالی جائے تو گیلی نہیں ہوتی؟", options: ["روشنی", "پتھر", "آگ"], answer: "روشنی" },
+      { q: "وہ کون سا مہینہ ہے جس میں 28 دن ہوتے ہیں؟", options: ["فروری", "سبھی مہینے", "مارچ"], answer: "سبھی مہینے" },
+      { q: "وہ کون سی چیز ہے جو ایک بار ٹوٹ جائے تو دوبارہ نہیں جڑتی؟", options: ["کانچ", "اعتماد", "پھول"], answer: "اعتماد" },
+      { q: "وہ کون سی چیز ہے جو بغیر پاؤں کے چلتی ہے؟", options: ["وقت", "پانی", "ہوا"], answer: "وقت" }
+    ];
+
+    let usedIndexes = [];
+    let score = 0;
+    let totalQuestions = 0;
+
+    function loadNewRiddle() {
+      if (totalQuestions >= 10) {
+        localStorage.setItem("score", score);
+        window.location.href = "result.html";
+
+        return;
+      }
+
+      let randomIndex;
+      do {
+        randomIndex = Math.floor(Math.random() * riddles.length);
+      } while (usedIndexes.includes(randomIndex));
+
+      usedIndexes.push(randomIndex);
+      const r = riddles[randomIndex];
+
+      $("#question").text(r.q);
+      $("#options").empty();
+
+      r.options.forEach(opt => {
+        const btn = $(`<button class="btn btn-outline-dark rounded-3">${opt}</button>`);
+        btn.on("click", function() {
+          if (opt === r.answer) score++;
+          totalQuestions++;
+          loadNewRiddle();
+        });
+        $("#options").append(btn);
+      });
+    }
+
+    $("#new-btn").on("click", function() {
+      loadNewRiddle();
+    });
+
+    // Load first riddle
+    loadNewRiddle();
+  </script>
+  <script>
+  // call this after DOM ready
+  (function(){
+    const slider = document.querySelector('.difficulty-slider');
+    if(!slider) return; // page par slider na ho to exit
+
+    // gradients for easy / medium / hard
+    const gradients = {
+      1: 'linear-gradient(90deg, #bbf7d0 0%, #86efac 100%)',  // light green
+      2: 'linear-gradient(90deg, #ffdba1 0%, #ff9f43 100%)',  // orange (light -> mid)
+      3: 'linear-gradient(90deg, #fccbcb 0%, #ef4444 100%)'   // dark red (soft -> strong)
+    };
+
+    // optional: badges that show active state (if you have .diff-tag elements)
+    const diffTags = document.querySelectorAll('.diff-tag');
+
+    function applyGradient(val){
+      // ensure val is string or number key
+      const key = String(val);
+      slider.style.background = gradients[key] || gradients[1];
+
+      // update badges look if present
+      if(diffTags.length){
+        diffTags.forEach(el => {
+          if(el.dataset && el.dataset.level === key) el.classList.add('active');
+          else el.classList.remove('active');
+        });
+      }
+    }
+
+    // init on load
+    applyGradient(slider.value);
+
+    // update on input (live sliding)
+    slider.addEventListener('input', (e) => applyGradient(e.target.value));
+
+    // also update on change (for keyboard)
+    slider.addEventListener('change', (e) => applyGradient(e.target.value));
+  })();
+</script>
+<script>
+(function(){
+  const slider = document.querySelector('.difficulty-slider');
+  if(!slider) return;
+
+  function setSliderGradient(val){
+    if(val == 1){ // Easy
+      slider.style.background = "linear-gradient(90deg, #bbf7d0 0%, #22c55e 100%)"; 
+    } else if(val == 2){ // Medium
+      slider.style.background = "linear-gradient(90deg, #ffe29a 0%, #f97316 100%)"; 
+    } else if(val == 3){ // Hard
+      slider.style.background = "linear-gradient(90deg, #fca5a5 0%, #dc2626 100%)"; 
+    }
+  }
+
+  // init
+  setSliderGradient(slider.value);
+
+  // update on move
+  slider.addEventListener("input", (e)=> setSliderGradient(e.target.value));
+})();
+</script>
+
+</body>
+</html>

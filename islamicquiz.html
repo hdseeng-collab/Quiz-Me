@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Islamic Quiz</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-light d-flex flex-column min-vh-100">
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-purple shadow">
+    <div class="container">
+      <a class="navbar-brand fw-bold fs-3" href="index.html">❓ Quiz Me</a>
+      <span class="navbar-text ms-auto text-white">Islamic Quiz</span>
+    </div>
+  </nav>
+
+  <!-- Main Quiz Section -->
+  <main class="container flex-grow-1 d-flex flex-column justify-content-center align-items-center text-center py-5">
+    <h2 class="mb-4">اسلامی سوالات</h2>
+
+    <!-- Question Area -->
+    <div id="quiz-card" class="card shadow-lg p-4 rounded-4 w-100" style="max-width: 600px;">
+      <h5 id="question" class="mb-4">سوال یہاں دکھایا جائے گا</h5>
+      <div id="options" class="d-grid gap-3"></div>
+    </div>
+
+    <!-- Difficulty + New Quiz -->
+    <div class="mt-5 w-100 text-center">
+      <label for="difficulty" class="form-label fw-bold">Select Difficulty:</label>
+      <input type="range" id="difficulty" min="1" max="3" value="1" class="form-range difficulty-slider">
+      <div class="mt-2">1 = Easy | 2 = Medium | 3 = Hard</div>
+    </div>
+
+    <button id="new-btn" class="btn btn-lg btn-purple mt-4 shadow rounded-4">NEW</button>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-dark text-white text-center py-3 mt-auto">
+    <small>&copy; 2025 Quiz Me. All Rights Reserved.</small>
+  </footer>
+
+  <!-- Bootstrap JS + jQuery -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Quiz Logic -->
+  <script>
+    const questions = [
+      { q: "نماز فرض کتنی ہیں؟", options: ["چار", "پانچ", "چھ"], answer: "پانچ" },
+      { q: "روزہ کس مہینے میں فرض ہے؟", options: ["رجب", "شعبان", "رمضان"], answer: "رمضان" },
+      { q: "قرآن پاک میں کل کتنے پارے ہیں؟", options: ["30", "29", "31"], answer: "30" },
+      { q: "کلمہ طیبہ میں کلمے کتنے ہیں؟", options: ["پانچ", "چھ", "سات"], answer: "چھ" },
+      { q: "اسلام کا پہلا رکن کیا ہے؟", options: ["نماز", "ایمان", "روزہ"], answer: "ایمان" },
+      { q: "مسلمانوں کا قبلہ کہاں ہے؟", options: ["مدینہ", "بیت المقدس", "کعبہ"], answer: "کعبہ" },
+      { q: "نماز جمعہ کس دن پڑھی جاتی ہے؟", options: ["جمعرات", "جمعہ", "اتوار"], answer: "جمعہ" },
+      { q: "قرآن میں سب سے بڑی سورت کونسی ہے؟", options: ["الفاتحہ", "البقرہ", "الکوثر"], answer: "البقرہ" },
+      { q: "اسلام میں کتنے فرشتوں کے نام لازمی ماننے ہیں؟", options: ["چار", "چھ", "سات"], answer: "چار" },
+      { q: "حضرت محمد ﷺ کی ولادت کس شہر میں ہوئی؟", options: ["مدینہ", "مکہ", "طائف"], answer: "مکہ" }
+    ];
+
+    let usedIndexes = [];
+    let score = 0;
+    let totalQuestions = 0;
+
+    function loadNewQuestion() {
+      if (totalQuestions >= 10) {
+        localStorage.setItem("score", score);
+       window.location.href = "result.html";
+
+        return;
+      }
+
+      let randomIndex;
+      do {
+        randomIndex = Math.floor(Math.random() * questions.length);
+      } while (usedIndexes.includes(randomIndex));
+
+      usedIndexes.push(randomIndex);
+      const q = questions[randomIndex];
+
+      $("#question").text(q.q);
+      $("#options").empty();
+
+      q.options.forEach(opt => {
+        const btn = $(`<button class="btn btn-outline-dark rounded-3">${opt}</button>`);
+        btn.on("click", function() {
+          if (opt === q.answer) score++;
+          totalQuestions++;
+          loadNewQuestion();
+        });
+        $("#options").append(btn);
+      });
+    }
+
+    $("#new-btn").on("click", function() {
+      loadNewQuestion();
+    });
+
+    // Load first question on page load
+    loadNewQuestion();
+  </script>
+<script>
+  // call this after DOM ready
+  (function(){
+    const slider = document.querySelector('.difficulty-slider');
+    if(!slider) return; // page par slider na ho to exit
+
+    // gradients for easy / medium / hard
+    const gradients = {
+      1: 'linear-gradient(90deg, #bbf7d0 0%, #86efac 100%)',  // light green
+      2: 'linear-gradient(90deg, #ffdba1 0%, #ff9f43 100%)',  // orange (light -> mid)
+      3: 'linear-gradient(90deg, #fccbcb 0%, #ef4444 100%)'   // dark red (soft -> strong)
+    };
+
+    // optional: badges that show active state (if you have .diff-tag elements)
+    const diffTags = document.querySelectorAll('.diff-tag');
+
+    function applyGradient(val){
+      // ensure val is string or number key
+      const key = String(val);
+      slider.style.background = gradients[key] || gradients[1];
+
+      // update badges look if present
+      if(diffTags.length){
+        diffTags.forEach(el => {
+          if(el.dataset && el.dataset.level === key) el.classList.add('active');
+          else el.classList.remove('active');
+        });
+      }
+    }
+
+    // init on load
+    applyGradient(slider.value);
+
+    // update on input (live sliding)
+    slider.addEventListener('input', (e) => applyGradient(e.target.value));
+
+    // also update on change (for keyboard)
+    slider.addEventListener('change', (e) => applyGradient(e.target.value));
+  })();
+</script>
+  <script>
+(function(){
+  const slider = document.querySelector('.difficulty-slider');
+  if(!slider) return;
+
+  function setSliderGradient(val){
+    if(val == 1){ // Easy
+      slider.style.background = "linear-gradient(90deg, #bbf7d0 0%, #22c55e 100%)"; 
+    } else if(val == 2){ // Medium
+      slider.style.background = "linear-gradient(90deg, #ffe29a 0%, #f97316 100%)"; 
+    } else if(val == 3){ // Hard
+      slider.style.background = "linear-gradient(90deg, #fca5a5 0%, #dc2626 100%)"; 
+    }
+  }
+
+  // init
+  setSliderGradient(slider.value);
+
+  // update on move
+  slider.addEventListener("input", (e)=> setSliderGradient(e.target.value));
+})();
+</script>
+
+</body>
+</html>
